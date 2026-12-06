@@ -1,44 +1,49 @@
+﻿const menuButton = document.querySelector(".menu-toggle");
+const nav = document.querySelector(".nav-links");
+const navLinks = [...document.querySelectorAll(".nav-links a")];
+const topButton = document.querySelector(".top-button");
 
-// 1. Select navigation elements
-const navbar = document.querySelector(".navbar");
-const navLinks = document.querySelectorAll(".nav-links a");
+menuButton.addEventListener("click", () => {
+  const isOpen = menuButton.getAttribute("aria-expanded") === "true";
+  menuButton.setAttribute("aria-expanded", String(!isOpen));
+  menuButton.setAttribute("aria-label", isOpen ? "Open navigation" : "Close navigation");
+  nav.classList.toggle("open", !isOpen);
+});
 
-// 2. Highlight the active navigation link
-navLinks.forEach(link => {
-    link.addEventListener("click", function () {
+navLinks.forEach((link) => {
+  link.addEventListener("click", () => {
+    navLinks.forEach((item) => item.classList.remove("active"));
+    link.classList.add("active");
+    nav.classList.remove("open");
+    menuButton.setAttribute("aria-expanded", "false");
+    menuButton.setAttribute("aria-label", "Open navigation");
+  });
+});
 
-        navLinks.forEach(item => {
-            item.classList.remove("active");
-        });
-
-        this.classList.add("active");
+const sections = [...document.querySelectorAll("main section[id]")];
+if ("IntersectionObserver" in window) {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      navLinks.forEach((link) => link.classList.toggle("active", link.hash === `#${entry.target.id}`));
     });
-});
+  }, { rootMargin: "-30% 0px -60% 0px" });
+  sections.forEach((section) => observer.observe(section));
 
-// 3. Scroll-to-top button
-const topButton = document.createElement("button");
-
-topButton.innerHTML = "↑";
-topButton.className = "top-button";
-topButton.setAttribute("aria-label", "Scroll to top");
-
-document.body.appendChild(topButton);
-
-// Show button when scrolling
-window.addEventListener("scroll", function () {
-
-    if (window.scrollY > 300) {
-        topButton.classList.add("show");
-    } else {
-        topButton.classList.remove("show");
-    }
-
-});
-
-// Scroll to top when clicked
-topButton.addEventListener("click", function () {
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
+  const revealObserver = new IntersectionObserver((entries, observerInstance) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-visible");
+      observerInstance.unobserve(entry.target);
     });
-});
+  }, { threshold: 0.12 });
+  document.querySelectorAll(".section-heading, .about-copy, .skill-group, .project-card, .education-card, .goals-list li").forEach((item) => {
+    item.classList.add("reveal");
+    revealObserver.observe(item);
+  });
+}
+
+window.addEventListener("scroll", () => {
+  topButton.classList.toggle("show", window.scrollY > 420);
+}, { passive: true });
+topButton.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
